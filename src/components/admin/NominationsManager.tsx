@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { StoredNomination, StoredNominee } from "@/lib/store";
 import { uploadAdminMedia } from "@/lib/client-upload";
+import { removePhotoBackgroundToPng } from "@/lib/bg-remove";
 import { NomineePortrait } from "@/components/ui/NomineePortrait";
 
 function slugify(input: string): string {
@@ -48,6 +49,9 @@ export function NominationsManager({
   const [mDesc, setMDesc] = useState("");
   const [mLink, setMLink] = useState("");
   const [mImage, setMImage] = useState("");
+  const [mCutout, setMCutout] = useState("");
+  const [mWalkWebm, setMWalkWebm] = useState("");
+  const [mClapWebm, setMClapWebm] = useState("");
   const [mVideo, setMVideo] = useState("");
   const [mAudio, setMAudio] = useState("");
   const [mSelectedNomIds, setMSelectedNomIds] = useState<string[]>(
@@ -173,6 +177,9 @@ export function NominationsManager({
         name: mName.trim(),
         description: mDesc.trim(),
         image: mImage.trim(),
+        cutoutImage: mCutout.trim() || null,
+        walkWebmUrl: mWalkWebm.trim() || null,
+        clapWebmUrl: mClapWebm.trim() || null,
         videoUrl: mVideo.trim() || null,
         audioUrl: mAudio.trim() || null,
         link: mLink.trim() || null,
@@ -189,6 +196,9 @@ export function NominationsManager({
     setMDesc("");
     setMLink("");
     setMImage("");
+    setMCutout("");
+    setMWalkWebm("");
+    setMClapWebm("");
     setMVideo("");
     setMAudio("");
     await reload();
@@ -678,6 +688,96 @@ export function NominationsManager({
                 className="w-full rounded-[0.25rem] border border-[#ff6a13]/35 bg-[#140c08] px-[1rem] py-[0.8rem] text-[0.95rem] text-white outline-none focus:border-[#ff6a13]"
               />
 
+              {/* 3D Ceremony Runway Assets: Cutout PNG (AI bg-removal) + Pro WEBM (walk.webm / clap.webm) */}
+              <div className="border border-[#ff6a13]/25 bg-[#0c0806] p-[0.9rem] space-y-[0.7rem]">
+                <p className="text-[0.8rem] uppercase tracking-[0.12em] text-[#ff8a3d]">
+                  Для 3D-подиума церемонии (/admin/show) — опционально
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-[0.75rem]">
+                  <div className="flex items-center gap-[0.45rem]">
+                    <input
+                      type="text"
+                      value={mCutout}
+                      onChange={(e) => setMCutout(e.target.value)}
+                      placeholder="PNG в полный рост →"
+                      className="flex-1 min-w-0 rounded-[0.25rem] border border-[#ff6a13]/30 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.85rem] text-white outline-none"
+                    />
+                    <label className="shrink-0 border border-[#ff6a13]/65 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.75rem] uppercase text-[#ff8a3d] hover:bg-[#ff6a13] hover:text-black cursor-pointer">
+                      {uploading === "new-cutout" ? "Вырезаю..." : "Вырезать фон"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          setUploading("new-cutout");
+                          setStatusMsg("Удаляем фон фото в браузере...");
+                          try {
+                            const pngFile = await removePhotoBackgroundToPng(f);
+                            const up = await uploadAdminMedia(pngFile);
+                            setMCutout(up.url);
+                            setStatusMsg("Вырезанный PNG загружен!");
+                          } catch (err) {
+                            setStatusMsg(err instanceof Error ? err.message : "Ошибка вырезки фона");
+                          } finally {
+                            setUploading(null);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-[0.45rem]">
+                    <input
+                      type="text"
+                      value={mWalkWebm}
+                      onChange={(e) => setMWalkWebm(e.target.value)}
+                      placeholder="Pro: walk.webm →"
+                      className="flex-1 min-w-0 rounded-[0.25rem] border border-[#ff6a13]/30 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.85rem] text-white outline-none"
+                    />
+                    <label className="shrink-0 border border-[#ff6a13]/50 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.75rem] uppercase text-[#ff8a3d] hover:bg-[#ff6a13] hover:text-black cursor-pointer">
+                      {uploading === "new-walk" ? "..." : "Walk"}
+                      <input
+                        type="file"
+                        accept="video/webm"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const up = await uploadMedia(f, "new-walk");
+                          if (up) setMWalkWebm(up.url);
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-[0.45rem]">
+                    <input
+                      type="text"
+                      value={mClapWebm}
+                      onChange={(e) => setMClapWebm(e.target.value)}
+                      placeholder="Pro: clap.webm →"
+                      className="flex-1 min-w-0 rounded-[0.25rem] border border-[#ff6a13]/30 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.85rem] text-white outline-none"
+                    />
+                    <label className="shrink-0 border border-[#ff6a13]/50 bg-[#140c08] px-[0.7rem] py-[0.55rem] text-[0.75rem] uppercase text-[#ff8a3d] hover:bg-[#ff6a13] hover:text-black cursor-pointer">
+                      {uploading === "new-clap" ? "..." : "Clap"}
+                      <input
+                        type="file"
+                        accept="video/webm"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const up = await uploadMedia(f, "new-clap");
+                          if (up) setMClapWebm(up.url);
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
               {/* Multi-nomination assignment checkboxes */}
               <div>
                 <p className="text-[0.85rem] uppercase tracking-[0.1em] text-[#8a8a8a] mb-[0.55rem]">
@@ -825,6 +925,57 @@ export function NominationsManager({
                           if (!f) return;
                           const up = await uploadMedia(f, `vid-${m.id}`);
                           if (up) await handlePatchNominee(m.id, { videoUrl: up.url });
+                        }}
+                      />
+                    </label>
+                    <label className="border border-[#ff6a13]/50 px-[0.7rem] py-[0.35rem] text-[0.8rem] uppercase text-[#ff8a3d] hover:bg-[#ff6a13] hover:text-black cursor-pointer">
+                      {uploading === `cut-${m.id}` ? "Вырезаю..." : m.cutoutImage ? "PNG ✓" : "Вырезка PNG"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          setUploading(`cut-${m.id}`);
+                          setStatusMsg("Удаляем фон фото в браузере...");
+                          try {
+                            const pngFile = await removePhotoBackgroundToPng(f);
+                            const up = await uploadAdminMedia(pngFile);
+                            await handlePatchNominee(m.id, { cutoutImage: up.url });
+                          } catch (err) {
+                            setStatusMsg(err instanceof Error ? err.message : "Ошибка вырезки");
+                          } finally {
+                            setUploading(null);
+                          }
+                        }}
+                      />
+                    </label>
+                    <label className="border border-[#ff6a13]/40 px-[0.65rem] py-[0.35rem] text-[0.75rem] uppercase text-[#8a8a8a] hover:border-[#ff6a13] hover:text-white cursor-pointer">
+                      {uploading === `walk-${m.id}` ? "..." : m.walkWebmUrl ? "Walk ✓" : "Walk"}
+                      <input
+                        type="file"
+                        accept="video/webm"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const up = await uploadMedia(f, `walk-${m.id}`);
+                          if (up) await handlePatchNominee(m.id, { walkWebmUrl: up.url });
+                        }}
+                      />
+                    </label>
+                    <label className="border border-[#ff6a13]/40 px-[0.65rem] py-[0.35rem] text-[0.75rem] uppercase text-[#8a8a8a] hover:border-[#ff6a13] hover:text-white cursor-pointer">
+                      {uploading === `clap-${m.id}` ? "..." : m.clapWebmUrl ? "Clap ✓" : "Clap"}
+                      <input
+                        type="file"
+                        accept="video/webm"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const up = await uploadMedia(f, `clap-${m.id}`);
+                          if (up) await handlePatchNominee(m.id, { clapWebmUrl: up.url });
                         }}
                       />
                     </label>

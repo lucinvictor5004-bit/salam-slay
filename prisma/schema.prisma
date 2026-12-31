@@ -40,6 +40,9 @@ model Nominee {
   description  String     @default("")
   mediaType    String     @default("person")
   image        String     @default("")
+  cutoutImage  String?
+  walkWebmUrl  String?
+  clapWebmUrl  String?
   videoUrl     String?
   audioUrl     String?
   link         String?

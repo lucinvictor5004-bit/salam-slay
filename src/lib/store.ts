@@ -21,6 +21,9 @@ export interface StoredNominee {
   description: string;
   mediaType: "person" | "track" | "video";
   image: string;
+  cutoutImage: string | null;
+  walkWebmUrl: string | null;
+  clapWebmUrl: string | null;
   videoUrl: string | null;
   audioUrl: string | null;
   link: string | null;
@@ -116,6 +119,9 @@ function defaultLocalData(): LocalDbFile {
       nominees: n.nominees.map((m) => ({
         ...m,
         mediaType: "person" as const,
+        cutoutImage: null,
+        walkWebmUrl: null,
+        clapWebmUrl: null,
         videoUrl: null,
         audioUrl: null,
       })),
@@ -210,6 +216,9 @@ export async function getPublicNominations(): Promise<StoredNomination[]> {
             description: true,
             mediaType: true,
             image: true,
+            cutoutImage: true,
+            walkWebmUrl: true,
+            clapWebmUrl: true,
             videoUrl: true,
             audioUrl: true,
             link: true,
@@ -701,6 +710,9 @@ export async function createNominee(input: {
   description: string;
   mediaType?: "person" | "track" | "video";
   image: string;
+  cutoutImage?: string | null;
+  walkWebmUrl?: string | null;
+  clapWebmUrl?: string | null;
   videoUrl: string | null;
   audioUrl?: string | null;
   link: string | null;
@@ -711,6 +723,9 @@ export async function createNominee(input: {
     description: input.description,
     mediaType: input.mediaType ?? "person",
     image: input.image,
+    cutoutImage: input.cutoutImage ?? null,
+    walkWebmUrl: input.walkWebmUrl ?? null,
+    clapWebmUrl: input.clapWebmUrl ?? null,
     videoUrl: input.videoUrl,
     audioUrl: input.audioUrl ?? null,
     link: input.link,
@@ -834,6 +849,9 @@ export interface AdminResultsData {
       id: string;
       name: string;
       image: string;
+      cutoutImage: string | null;
+      walkWebmUrl: string | null;
+      clapWebmUrl: string | null;
       videoUrl: string | null;
       audioUrl: string | null;
       votes: number;
@@ -899,6 +917,9 @@ export async function getAdminResults(): Promise<AdminResultsData> {
             id: m.id,
             name: m.name,
             image: m.image,
+            cutoutImage: m.cutoutImage ?? null,
+            walkWebmUrl: m.walkWebmUrl ?? null,
+            clapWebmUrl: m.clapWebmUrl ?? null,
             videoUrl: m.videoUrl,
             audioUrl: m.audioUrl ?? null,
             votes: count,
