@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import type { StoredSettings } from "@/lib/store";
+import { uploadAdminMedia } from "@/lib/client-upload";
 
 function toLocalDatetimeInput(iso: string | null): string {
   if (!iso) return "";
@@ -45,25 +46,16 @@ export function SettingsManager({
     setUploading(target);
     setMessage(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = (await res.json()) as {
-        url?: string;
-        mediaType?: "image" | "video";
-        error?: string;
-      };
-      if (!res.ok || !data.url) {
-        setMessage(data.error || "Ошибка загрузки файла");
-        return;
-      }
+      const data = await uploadAdminMedia(file);
       if (target === "hero") {
         setHeroMediaUrl(data.url);
-        setHeroMediaType(data.mediaType ?? "image");
+        setHeroMediaType(data.mediaType === "video" ? "video" : "image");
       } else {
         setFooterImageUrl(data.url);
       }
       setMessage("Файл загружен. Нажмите «Сохранить настройки», чтобы применить на сайте.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Ошибка загрузки файла");
     } finally {
       setUploading(null);
     }

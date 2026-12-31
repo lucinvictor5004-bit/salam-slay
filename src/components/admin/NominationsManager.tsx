@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import type { StoredNomination, StoredNominee } from "@/lib/store";
+import { uploadAdminMedia } from "@/lib/client-upload";
 import { NomineePortrait } from "@/components/ui/NomineePortrait";
 
 function slugify(input: string): string {
@@ -69,19 +70,10 @@ export function NominationsManager({
     setUploading(key);
     setStatusMsg(null);
     try {
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = (await res.json()) as {
-        url?: string;
-        mediaType?: "image" | "video" | "audio";
-        error?: string;
-      };
-      if (!res.ok || !data.url) {
-        setStatusMsg(data.error || "Ошибка загрузки файла");
-        return null;
-      }
-      return { url: data.url, mediaType: data.mediaType ?? "image" };
+      return await uploadAdminMedia(file);
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : "Ошибка загрузки файла");
+      return null;
     } finally {
       setUploading(null);
     }
