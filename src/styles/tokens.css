@@ -1,0 +1,65 @@
+/* Design tokens strictly derived from /research/design-spec.md (SLAY audit) */
+:root {
+  /* Font Stacks (self-hosted Philosopher flared display + Roboto) */
+  --font-display: "Philosopher", Georgia, serif;
+  --font-sans: "Roboto", Arial, sans-serif;
+
+  /* Core Surfaces */
+  --color-bg-primary: #000000;
+  --color-bg-surface: #140c08;
+  --color-bg-surface-90: rgba(20, 12, 8, 0.9);
+  --color-bg-panel: rgba(12, 8, 6, 0.94);
+  --color-bg-deep: #070605;
+  --color-bg-dark-neutral: #141419;
+
+  /* Brand Accents */
+  --color-accent: #ff6a13;
+  --color-accent-light: #ff8a3d;
+  --color-accent-dark: #c94a00;
+  --color-accent-muted: #72320f;
+  --color-accent-deep: #3d1c0b;
+
+  /* Typography */
+  --color-text-primary: #ffffff;
+  --color-text-warm: #fff0e5;
+  --color-text-secondary: #8a8a8a;
+  --color-text-muted: #585858;
+  --color-text-light-gray: #e6e6e6;
+
+  /* Gradients */
+  --grad-heading: linear-gradient(180deg, #f69c4e 0%, #d94922 100%);
+  --grad-countdown: linear-gradient(180deg, #ff8a3d 0%, #ff6a13 55%, #c94a00 100%);
+  --grad-panel-glow: radial-gradient(
+    42% 70%,
+    rgba(255, 106, 19, 0.45) 0%,
+    rgba(255, 106, 19, 0.18) 35%,
+    rgba(255, 106, 19, 0) 72%
+  );
+  --grad-status-line: linear-gradient(90deg, #141419 0%, #ff6a13 51.92%, #141419 100%);
+  --grad-carousel-fade: linear-gradient(
+    90deg,
+    #000000 0%,
+    rgba(0, 0, 0, 0.75) 2%,
+    rgba(0, 0, 0, 0.35) 5%,
+    rgba(0, 0, 0, 0) 11% 89%,
+    rgba(0, 0, 0, 0.35) 95%,
+    rgba(0, 0, 0, 0.75) 98%,
+    #000000 100%
+  );
+
+  /* Borders & Glows */
+  --border-modal: rgba(255, 106, 19, 0.45);
+  --border-input: rgba(255, 106, 19, 0.35);
+  --border-input-focus: rgba(255, 106, 19, 0.75);
+  --shadow-modal-inset: inset 0 0 2.375rem rgba(255, 106, 19, 0.3);
+  --shadow-modal-outer: 0 0 2.5rem rgba(255, 106, 19, 0.18);
+  --shadow-hero-text: 0 0 0.75rem rgba(0, 0, 0, 0.9), 0 0.15rem 1.5rem rgba(0, 0, 0, 0.75),
+    0 0 3rem rgba(0, 0, 0, 0.55);
+
+  /* Layout & Timing */
+  --header-height: 5rem;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 0.25s;
+  --dur-base: 0.4s;
+  --dur-reveal: 0.7s;
+}

@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AuthProvider {
+  EMAIL
+  TELEGRAM
+  VK
+}
+
+model Nomination {
+  id          String    @id @default(cuid())
+  title       String
+  slug        String    @unique
+  description String    @default("")
+  order       Int       @default(0)
+  isActive    Boolean   @default(true)
+  isFeatured  Boolean   @default(false)
+  coverImage  String?
+  isTest      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  nominees    Nominee[]
+  votes       Vote[]
+
+  @@index([order])
+}
+
+model Nominee {
+  id           String     @id @default(cuid())
+  nominationId String
+  name         String
+  description  String     @default("")
+  mediaType    String     @default("person")
+  image        String     @default("")
+  videoUrl     String?
+  audioUrl     String?
+  link         String?
+  order        Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  nomination   Nomination @relation(fields: [nominationId], references: [id], onDelete: Cascade)
+  votes        Vote[]
+
+  @@index([nominationId, order])
+}
+
+model Voter {
+  id             String       @id @default(cuid())
+  provider       AuthProvider
+  providerUserId String
+  email          String?
+  passwordHash   String?
+  displayName    String?
+  username       String?
+  avatarUrl      String?
+  createdAt      DateTime     @default(now())
+
+  votes          Vote[]
+
+  @@unique([provider, providerUserId])
+}
+
+model Vote {
+  id            String     @id @default(cuid())
+  voterId       String
+  nominationId  String
+  nomineeId     String
+  ipHash        String
+  userAgentHash String
+  createdAt     DateTime   @default(now())
+
+  voter         Voter      @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  nomination    Nomination @relation(fields: [nominationId], references: [id], onDelete: Cascade)
+  nominee       Nominee    @relation(fields: [nomineeId], references: [id], onDelete: Cascade)
+
+  @@unique([voterId, nominationId])
+  @@index([nominationId])
+  @@index([nomineeId])
+  @@index([ipHash])
+  @@index([createdAt])
+}
+
+model Settings {
+  id                        Int       @id @default(1)
+  votingOpen                Boolean   @default(true)
+  votingEndsAt              DateTime?
+  ceremonyDateLabel         String    @default("31.12.26")
+  heroMediaUrl              String?
+  heroMediaType             String    @default("image")
+  footerImageUrl            String?
+  showPercentagesInCeremony Boolean   @default(false)
+  updatedAt                 DateTime  @updatedAt
+}
